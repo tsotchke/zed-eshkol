@@ -1,0 +1,14 @@
+{
+  "file_types": {
+    "Eshkol": ["esk", "eshkol"]
+  },
+  "languages": {
+    "Eshkol": {
+      "tab_size": 2,
+      "hard_tabs": false,
+      "colorize_brackets": true,
+      "format_on_save": "off",
+      "preferred_line_length": 100
+    }
+  }
+}

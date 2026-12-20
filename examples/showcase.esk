@@ -1,0 +1,45 @@
+;; showcase.esk — sample file to verify Eshkol highlighting, brackets, and outline
+(require math)
+
+#| Multi-line block comment
+   #| nested comment supported by tree-sitter-scheme |#
+|#
+
+;; Gradual typing & procedure definition
+(define (quadratic (x : number)) : number
+  (+ (* x x) (* 2 x) 1))
+
+;; Automatic differentiation (forward-mode, reverse-mode, Taylor towers)
+(define d-quad (derivative quadratic 3.0))
+(define grad-fn (gradient (lambda (v)
+                            (let ((x (vref v 0)))
+                              (* x x x)))
+                          (vector 2.0)))
+(define exp-taylor (taylor (lambda (x) (exp x)) 0.0 4))
+
+;; Tensors & linear algebra
+(define A (reshape (vector 4.0 1.0 2.0 3.0) 2 2))
+(define b (vector 7.0 10.0))
+(define x (solve A b 2))
+
+;; Ownership-aware lexical regions
+(with-region 'training-session
+  (let ((weights (zeros 4))
+        (eye4 (eye 4)))
+    (display (string-append "Solved x = " "~{x}"))
+    (newline)
+    (matmul eye4 weights)))
+
+;; Type ascription & keyword arguments
+(define (scale x #:factor factor)
+  (* x factor))
+
+(define mixed (list 1 "two" 3.0 #(1.0 2.0 3.0)))
+(display (the string (cadr mixed)))
+(newline)
+
+;; Hygienic macro
+(define-syntax unless
+  (syntax-rules ()
+    ((unless test body ...)
+     (if (not test) (begin body ...)))))

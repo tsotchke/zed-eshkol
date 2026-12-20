@@ -1,0 +1,29 @@
+name = "Eshkol"
+grammar = "scheme"
+path_suffixes = ["esk", "eshkol"]
+first_line_pattern = "^#!.*\\b(eshkol|eshkol-run)\\b"
+line_comments = [";; ", "; "]
+block_comment = { start = "#|", prefix = "", end = "|#", tab_size = 0 }
+tab_size = 2
+hard_tabs = false
+autoclose_before = ";:.,=})]"
+
+brackets = [
+  { start = "(", end = ")", close = true, newline = true },
+  { start = "[", end = "]", close = true, newline = true },
+  { start = "{", end = "}", close = true, newline = true },
+  { start = "\"", end = "\"", close = true, newline = false, not_in = ["string", "comment"] },
+  { start = "#|", end = "|#", close = true, newline = true, not_in = ["string", "comment"] },
+]
+
+word_characters = ["-", "?", "!", "*", "+", "/", "<", ">", "=", ":", "∇", "·", "×", "²", "∀", "λ"]
+
+# Lisp-style fallback indentation patterns (used alongside indents.scm)
+increase_indent_pattern = "^\\s*\\((define|define-syntax|define-type|define-record-type|define-library|lambda|λ|case-lambda|let|let\\*|letrec|letrec\\*|let-values|let\\*-values|receive|with-region|parameterize|cond|case|match|if|when|unless|do|begin|guard|dynamic-wind|hott)\\b.*[^)]$"
+decrease_indent_pattern = "^\\s*[)\\]]+$"
+
+[overrides.string]
+completion_query_characters = ["~"]
+
+[overrides.comment]
+completion_query_characters = []

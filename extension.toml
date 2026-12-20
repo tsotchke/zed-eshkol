@@ -1,0 +1,12 @@
+id = "eshkol"
+name = "Eshkol"
+description = "Eshkol programming language support (R7RS Scheme with native AD, tensors, HoTT gradual types, and lexical regions)"
+version = "0.1.0"
+schema_version = 1
+authors = ["Lynton Graetz <https://github.com/LJGz>", "tsotchke <https://github.com/tsotchke>"]
+repository = "https://github.com/tsotchke/zed-eshkol"
+
+# Pinned to the exact 40-character commit SHA of 6cdh/tree-sitter-scheme v0.25.0.
+[grammars.scheme]
+repository = "https://github.com/6cdh/tree-sitter-scheme"
+rev = "d57f35ab002940f83d7451bc87928261a9c8beb2"
