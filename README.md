@@ -1,40 +1,30 @@
 # zed-eshkol
 
-A [Zed](https://zed.dev) language extension for the [Eshkol](https://github.com/tsotchke/eshkol) programming language (R7RS-compatible Scheme with native automatic differentiation, N-dimensional tensors, HoTT gradual typing, and ownership-aware lexical regions).
+[![Validate Extension](https://github.com/tsotchke/zed-eshkol/actions/workflows/validate.yml/badge.svg)](https://github.com/tsotchke/zed-eshkol/actions/workflows/validate.yml)
 
-## Structure
+A [Zed](https://zed.dev) editor extension for [Eshkol](https://eshkol.ai), the R7RS Scheme dialect featuring exact rationals, native automatic differentiation, tensors, and lexical regions. Thanks to community contributor [Lynton Graetz (@LJGz)](https://github.com/LJGz) for building this.
 
-Follows the standard `zed-extensions/scheme` layout:
+## Features
 
-```
-zed-eshkol/
-├── extension.toml
-├── settings.example.json
-├── examples/
-│   └── showcase.esk
-└── languages/
-    └── eshkol/
-        ├── config.toml
-        ├── highlights.scm
-        ├── brackets.scm
-        ├── indents.scm
-        ├── outline.scm
-        ├── overrides.scm
-        └── textobjects.scm
-```
+- Syntax highlighting for `.esk` and `.eshkol` files (R7RS forms, `derivative`/`gradient`, tensors, gradual type annotations, Unicode math identifiers `∂`, `λ`, `∇`, `∀`).
+- Bracket matching, auto-indentation, outline symbols, and Tree-sitter text objects.
+- Pre-pinned to `6cdh/tree-sitter-scheme` v0.25.0 (`d57f35ab002940f83d7451bc87928261a9c8beb2`).
 
-## Installing as a Dev Extension in Zed
+## Installation
 
-1. Unzip `zed-eshkol.zip` to a local folder (e.g., `~/dev/zed-eshkol`).
-2. Open Zed and open the Command Palette (`cmd-shift-p` / `ctrl-shift-p`).
-3. Run **`zed: install dev extension`** and select the `zed-eshkol` directory (the folder directly containing `extension.toml`).
+### Install as a Dev Extension in Zed (Today)
+
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/tsotchke/zed-eshkol.git
+   ```
+2. Open Zed and launch the Command Palette (`cmd-shift-p` on macOS, `ctrl-shift-p` on Linux/Windows).
+3. Run **`zed: install dev extension`** and select the cloned `zed-eshkol` directory.
 4. Open `examples/showcase.esk` to verify syntax highlighting, bracket matching, and the Outline panel.
-
-> **Publishing note:** `extension.toml` pins `6cdh/tree-sitter-scheme` v0.25.0 at the full commit SHA `d57f35ab002940f83d7451bc87928261a9c8beb2`. Before submitting to the Zed extension registry, add your `repository` URL and update `authors` in `extension.toml`.
 
 ## Enabling Rainbow Brackets & Recommended Settings
 
-Zed disables rainbow brackets by default. Copy the snippet from `settings.example.json` into your Zed `settings.json` (`cmd-,` → **Edit in settings.json**):
+Zed disables rainbow brackets by default. Copy `settings.example.json` into your Zed `settings.json` (`cmd-,` -> **Edit in settings.json**):
 
 ```json
 {
@@ -53,16 +43,41 @@ Zed disables rainbow brackets by default. Copy the snippet from `settings.exampl
 }
 ```
 
-## Grammar Choice & Trade-offs (`tree-sitter-scheme` vs. Dedicated Grammar)
+## Structure
 
-This extension reuses `6cdh/tree-sitter-scheme` (v0.25.0) with Eshkol-specific Tree-sitter queries. That covers standard S-expressions, `()`/`[]` lists, `#(...)` vectors, `#u8(...)`/`#vu8(...)` bytevectors, `#:` keyword arguments, `#| ... |#` nested block comments, `#;` datum comments, and Unicode identifiers (`∇`, `∇·`, `∇×`, `∇²`, `∀`, `λ`).
+```text
+zed-eshkol/
+├── extension.toml
+├── settings.example.json
+├── examples/
+│   └── showcase.esk
+└── languages/
+    └── eshkol/
+        ├── config.toml
+        ├── highlights.scm
+        ├── brackets.scm
+        ├── indents.scm
+        ├── outline.scm
+        ├── overrides.scm
+        └── textobjects.scm
+```
 
-**Known limitations requiring a dedicated `tree-sitter-eshkol` grammar:**
-- **String interpolation (`~{expr}`):** Parsed as an opaque `(string)` node, so expressions inside `~{...}` are not highlighted as code.
-- **Angle-bracket generic types (`Matrix<Float64, m, n>`):** Commas inside generic type expressions can be mis-parsed as `unquote` tokens by `tree-sitter-scheme`.
-- **Curly-brace refinement predicates (`{idx < n}`):** `6cdh/tree-sitter-scheme` v0.25.0 dropped `{}` list support, so refinement predicates require a custom grammar or fork.
-- **Type annotation structure (`(x : number)`):** Highlighted cleanly via query matching on `(list (symbol) (symbol) (symbol))`, rather than dedicated AST nodes.
+## Grammar Notes (`tree-sitter-scheme` vs. Dedicated Grammar)
+
+This extension pairs `6cdh/tree-sitter-scheme` (v0.25.0) with Eshkol-specific Tree-sitter queries. That covers S-expressions, `()`/`[]` lists, `#(...)` vectors, `#u8(...)`/`#vu8(...)` bytevectors, `#:` keyword arguments, `#| ... |#` nested block comments, `#;` datum comments, and Unicode identifiers.
+
+Known items for a future dedicated `tree-sitter-eshkol` grammar:
+- String interpolation (`~{expr}`) is parsed inside `(string)` nodes.
+- Angle-bracket generic types (`Matrix<Float64, m, n>`) with commas can be parsed as `unquote` tokens by `tree-sitter-scheme`.
+- Curly-brace refinement predicates (`{idx < n}`) require a custom grammar.
+
+## Related Links
+
+- Eshkol Language & Compiler: https://eshkol.ai · https://github.com/tsotchke/eshkol
+- Interactive Textbook (514 Exercises): https://sicp.eshkol.ai
+- Gentle Warm-Up (*The Little Eshkoler*): https://little.eshkol.ai
+- Local & Codespaces SICP Starter: https://github.com/tsotchke/sicp-in-eshkol-starter
 
 ## License
 
-Apache-2.0 (matching `zed-extensions/scheme`).
+Apache-2.0 (see `LICENSE-APACHE`).

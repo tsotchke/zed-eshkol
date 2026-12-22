@@ -1,0 +1,45 @@
+name: Validate Extension
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate extension.toml, settings.example.json, and query files
+        run: |
+          python3 - <<'PY'
+          import json, os, tomllib
+
+          with open("extension.toml", "rb") as f:
+              ext = tomllib.load(f)
+          for k in ("id", "name", "description", "version", "schema_version", "authors", "repository"):
+              assert k in ext and ext[k], f"Missing required field in extension.toml: {k}"
+          assert ext["id"] == "eshkol"
+          rev = ext["grammars"]["scheme"]["rev"]
+          assert len(rev) == 40, f"Expected 40-char SHA, got {rev}"
+
+          with open("settings.example.json", "r", encoding="utf-8") as f:
+              json.load(f)
+
+          for rel in (
+              "languages/eshkol/config.toml",
+              "languages/eshkol/highlights.scm",
+              "languages/eshkol/brackets.scm",
+              "languages/eshkol/indents.scm",
+              "languages/eshkol/outline.scm",
+              "languages/eshkol/overrides.scm",
+              "languages/eshkol/textobjects.scm",
+              "examples/showcase.esk",
+          ):
+              assert os.path.isfile(rel) and os.path.getsize(rel) > 0, f"Missing or empty: {rel}"
+
+          with open("languages/eshkol/config.toml", "rb") as f:
+              cfg = tomllib.load(f)
+          assert "esk" in cfg.get("path_suffixes", []), "config.toml must map .esk suffix"
+          print("zed-eshkol validation passed!")
+          PY
